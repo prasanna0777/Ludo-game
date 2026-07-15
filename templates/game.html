@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ludo Game</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="game-body">
+
+<header class="topbar">
+  <a href="{% url 'home' %}" class="back-link">← Menu</a>
+  <h1 class="game-title">LUDO GAME</h1>
+  <div class="topbar-actions">
+    {% if not online %}
+    <button id="undoBtn" class="icon-btn" title="Undo last move">↶ Undo</button>
+    <button id="saveBtn" class="icon-btn" title="Save game">💾 Save</button>
+    {% else %}
+    <span class="room-code-badge">Room: {{ room_code }}</span>
+    {% endif %}
+    <button id="restartBtn" class="icon-btn" title="Restart">⟲ Restart</button>
+    <button id="darkModeBtn" class="icon-btn" title="Toggle theme">🌓</button>
+  </div>
+</header>
+
+<main class="game-layout">
+  <section class="board-section">
+    <div id="board" class="board"></div>
+  </section>
+
+  <aside class="side-panel">
+    <div class="turn-indicator" id="turnIndicator">
+      <span class="turn-dot" id="turnDot"></span>
+      <span id="turnText">—</span>
+    </div>
+
+    <div class="dice-panel">
+      <div class="dice-title">LUDO GAME</div>
+      <div id="diceBox" class="dice-box">
+        <div id="dice" class="dice">
+          <span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span>
+          <span class="pip p4"></span><span class="pip p5"></span><span class="pip p6"></span>
+        </div>
+      </div>
+      <div id="diceValue" class="dice-value">-</div>
+      <button id="rollBtn" class="roll-btn">ROLL DICE</button>
+      <div id="diceHint" class="dice-hint"></div>
+    </div>
+
+    <div class="players-panel" id="playersPanel"></div>
+
+    {% if online %}
+    <div class="chat-panel">
+      <div class="chat-title">Chat</div>
+      <div id="chatLog" class="chat-log"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" maxlength="280" placeholder="Say something...">
+        <button type="submit">Send</button>
+      </form>
+    </div>
+    {% endif %}
+  </aside>
+</main>
+
+<div id="winModal" class="modal hidden">
+  <div class="modal-box win-box">
+    <div id="fireworksLayer" class="fireworks-layer"></div>
+    <h2 id="winText">🎉 Winner! 🎉</h2>
+    <button id="playAgainBtn" class="menu-btn primary">Play Again</button>
+    <a href="{% url 'home' %}" class="menu-btn">Main Menu</a>
+  </div>
+</div>
+
+<div id="modeConfigModal" class="modal {% if online %}hidden{% endif %}">
+  <div class="modal-box">
+    <h3>Choose Colors</h3>
+    <p class="muted">Select which colors are in play.</p>
+    <div id="colorPicker" class="color-picker"></div>
+    <button id="startGameBtn" class="menu-btn primary">Start Game</button>
+  </div>
+</div>
+
+<script>
+  window.LUDO_CONFIG = {
+    mode: "{{ mode }}",
+    online: {{ online|yesno:"true,false" }},
+    roomCode: "{{ room_code|default:'' }}",
+    myColor: "{{ my_color|default:'' }}",
+    staticBase: "{% static '' %}"
+  };
+</script>
+<script src="{% static 'js/audio.js' %}"></script>
+<script src="{% static 'js/engine.js' %}"></script>
+<script src="{% static 'js/ai.js' %}"></script>
+<script src="{% static 'js/board.js' %}"></script>
+<script src="{% static 'js/network.js' %}"></script>
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
